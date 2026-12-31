@@ -184,6 +184,10 @@ class SkyHorizonSplitHero extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
+    final textScale = MediaQuery.textScalerOf(context).scale(1.0).clamp(1.0, 1.35);
+    final curveHeight = 58.0 * textScale;
+    final lowerBgHeight = 42.0 * textScale;
+
     return Stack(
       children: [
         Positioned.fill(
@@ -206,7 +210,7 @@ class SkyHorizonSplitHero extends StatelessWidget {
                 ),
               ),
               Container(
-                height: 44,
+                height: lowerBgHeight,
                 color: scheme.surface,
               ),
             ],
@@ -216,7 +220,7 @@ class SkyHorizonSplitHero extends StatelessWidget {
           left: 0,
           right: 0,
           bottom: 0,
-          height: 60,
+          height: curveHeight,
           child: Container(
             decoration: BoxDecoration(
               color: scheme.surface,
@@ -285,10 +289,10 @@ class SkyOverlappingDock extends StatelessWidget {
         boxShadow: [
           BoxShadow(
             color: isDark
-                ? Colors.black.withValues(alpha: 0.34)
-                : M3Theme.skyDeep.withValues(alpha: 0.14),
-            blurRadius: 20,
-            offset: const Offset(0, 8),
+                ? Colors.black.withValues(alpha: 0.26)
+                : M3Theme.skyDeep.withValues(alpha: 0.10),
+            blurRadius: 12,
+            offset: const Offset(0, 5),
           ),
         ],
       ),

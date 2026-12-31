@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../core/services/billing_calculator.dart';
 import '../../core/theme/m3_theme.dart';
 import '../../core/widgets/app_toast.dart';
+import '../../core/widgets/water_ui_widgets.dart';
 import '../providers/cater_providers.dart';
 
 /// Laman Penuh Sinkronisasi Offline SQLite (menggantikan modal bottom sheet).
@@ -56,19 +57,19 @@ class SyncSqliteScreen extends ConsumerWidget {
     final isOffline = !data.isOnline;
 
     final Color statusBg;
-    final Color statusFg;
+    final Color statusDot;
     final String statusLabel;
     if (data.isSyncing) {
-      statusBg = scheme.primaryContainer;
-      statusFg = scheme.onPrimaryContainer;
+      statusBg = Colors.white.withValues(alpha: 0.22);
+      statusDot = const Color(0xFFBAE6FD);
       statusLabel = 'Sedang Sinkronisasi...';
     } else if (isOffline) {
-      statusBg = M3Theme.warningBg(context);
-      statusFg = M3Theme.warningFg(context);
+      statusBg = const Color(0xFF78350F).withValues(alpha: 0.55);
+      statusDot = const Color(0xFFFCD34D);
       statusLabel = 'Offline';
     } else {
-      statusBg = scheme.tertiaryContainer;
-      statusFg = scheme.onTertiaryContainer;
+      statusBg = const Color(0xFF064E3B).withValues(alpha: 0.52);
+      statusDot = const Color(0xFF6EE7B7);
       statusLabel = 'Online';
     }
 
@@ -116,163 +117,186 @@ class SyncSqliteScreen extends ConsumerWidget {
           ),
         ),
       ),
-      body: RefreshIndicator(
-        onRefresh: () => _runSync(context, ref, data.periode),
-        child: ListView(
-          padding: const EdgeInsets.fromLTRB(16, 14, 16, 24),
-          children: [
-            // Kartu Status Penyimpanan Lokal & Koneksi
-            Card(
-              child: Padding(
-                padding: const EdgeInsets.all(16),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
+      body: Column(
+        children: [
+          // Sky Horizon Header Status SQLite (bebas false alarm: 0 = aman netral, >0 = peringatan/error)
+          SkyHorizonHeader(
+            roundedBottom: true,
+            padding: const EdgeInsets.fromLTRB(16, 4, 16, 16),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
-                    Row(
-                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                      children: [
-                        const Text(
-                          'Status Penyimpanan Lokal',
-                          style: TextStyle(fontWeight: FontWeight.w700, fontSize: 14),
+                    Expanded(
+                      child: Text(
+                        cache.storageEngineLabel,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: M3Theme.monoStyle(
+                          context,
+                          fontSize: 12,
+                          fontWeight: FontWeight.w700,
+                          color: Colors.white.withValues(alpha: 0.90),
                         ),
-                        Container(
-                          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
-                          decoration: BoxDecoration(
-                            color: statusBg,
-                            borderRadius: BorderRadius.circular(999),
-                          ),
-                          child: Row(
-                            mainAxisSize: MainAxisSize.min,
-                            children: [
-                              Container(
-                                width: 7,
-                                height: 7,
-                                decoration: BoxDecoration(color: statusFg, shape: BoxShape.circle),
-                              ),
-                              const SizedBox(width: 6),
-                              Text(
-                                statusLabel,
-                                style: TextStyle(fontSize: 11.5, fontWeight: FontWeight.w700, color: statusFg),
-                              ),
-                            ],
-                          ),
-                        ),
-                      ],
+                      ),
                     ),
-                    const SizedBox(height: 12),
-                    Row(
-                      children: [
-                        Expanded(
-                          child: Container(
-                            padding: const EdgeInsets.all(14),
-                            decoration: BoxDecoration(
-                              color: M3Theme.warningBg(context),
-                              borderRadius: BorderRadius.circular(12),
-                            ),
-                            child: Column(
-                              children: [
-                                Text(
-                                  '$pendingData Data',
-                                  style: TextStyle(
-                                    fontSize: 18,
-                                    fontWeight: FontWeight.w800,
-                                    color: M3Theme.warningFg(context),
-                                  ),
-                                ),
-                                const SizedBox(height: 2),
-                                Text(
-                                  'Menunggu Sinkron',
-                                  style: TextStyle(fontSize: 11.5, color: M3Theme.warningFg(context)),
-                                ),
-                              ],
+                    const SizedBox(width: 8),
+                    Container(
+                      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                      decoration: BoxDecoration(
+                        color: statusBg,
+                        borderRadius: BorderRadius.circular(999),
+                        border: Border.all(color: Colors.white.withValues(alpha: 0.28)),
+                      ),
+                      child: Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Container(
+                            width: 7,
+                            height: 7,
+                            decoration: BoxDecoration(color: statusDot, shape: BoxShape.circle),
+                          ),
+                          const SizedBox(width: 6),
+                          Text(
+                            statusLabel,
+                            style: const TextStyle(
+                              fontSize: 11.5,
+                              fontWeight: FontWeight.w700,
+                              color: Colors.white,
                             ),
                           ),
-                        ),
-                        const SizedBox(width: 10),
-                        Expanded(
-                          child: Container(
-                            padding: const EdgeInsets.all(14),
-                            decoration: BoxDecoration(
-                              color: scheme.errorContainer,
-                              borderRadius: BorderRadius.circular(12),
-                            ),
-                            child: Column(
-                              children: [
-                                Text(
-                                  '$failedPhotos Foto',
-                                  style: TextStyle(
-                                    fontSize: 18,
-                                    fontWeight: FontWeight.w800,
-                                    color: scheme.onErrorContainer,
-                                  ),
-                                ),
-                                const SizedBox(height: 2),
-                                Text(
-                                  'Gagal Unggah',
-                                  style: TextStyle(fontSize: 11.5, color: scheme.onErrorContainer),
-                                ),
-                              ],
-                            ),
-                          ),
-                        ),
-                      ],
-                    ),
-                    const SizedBox(height: 12),
-                    Row(
-                      children: [
-                        Icon(Icons.storage_rounded, size: 14, color: scheme.primary),
-                        const SizedBox(width: 6),
-                        Expanded(
-                          child: Text(
-                            'Penyimpanan: ${cache.storageEngineLabel}',
-                            style: M3Theme.monoStyle(
-                              context,
-                              fontSize: 11.2,
-                              fontWeight: FontWeight.w600,
-                              color: scheme.primary,
-                            ),
-                          ),
-                        ),
-                      ],
-                    ),
-                    const SizedBox(height: 5),
-                    Row(
-                      children: [
-                        Icon(Icons.schedule_rounded, size: 14, color: scheme.onSurfaceVariant),
-                        const SizedBox(width: 6),
-                        Expanded(
-                          child: Text(
-                            'Sinkron terakhir: ${_formatLastSynced(data.lastSyncAt)}',
-                            style: TextStyle(fontSize: 11.5, color: scheme.onSurfaceVariant),
-                          ),
-                        ),
-                      ],
-                    ),
-                    const SizedBox(height: 6),
-                    Text(
-                      'Data pencatatan meter & foto disimpan sementara di perangkat saat sinyal lemah, lalu otomatis dikirim ke server pusat saat koneksi tersedia.',
-                      style: TextStyle(fontSize: 11.5, color: scheme.onSurfaceVariant),
+                        ],
+                      ),
                     ),
                   ],
                 ),
-              ),
-            ),
-
-            const SizedBox(height: 16),
-            Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              children: [
-                const Text(
-                  'Antrean Sinkronisasi',
-                  style: TextStyle(fontWeight: FontWeight.w700, fontSize: 14),
+                const SizedBox(height: 12),
+                Row(
+                  children: [
+                    Expanded(
+                      child: Container(
+                        padding: const EdgeInsets.all(12),
+                        decoration: BoxDecoration(
+                          color: pendingData > 0
+                              ? const Color(0xFF78350F).withValues(alpha: 0.55)
+                              : Colors.white.withValues(alpha: 0.14),
+                          borderRadius: BorderRadius.circular(12),
+                          border: Border.all(
+                            color: pendingData > 0
+                                ? const Color(0xFFFCD34D).withValues(alpha: 0.55)
+                                : Colors.white.withValues(alpha: 0.22),
+                          ),
+                        ),
+                        child: Column(
+                          children: [
+                            Text(
+                              '$pendingData Data',
+                              style: M3Theme.monoStyle(
+                                context,
+                                fontSize: 18,
+                                fontWeight: FontWeight.w800,
+                                color: pendingData > 0
+                                    ? const Color(0xFFFDE68A)
+                                    : Colors.white,
+                              ),
+                            ),
+                            const SizedBox(height: 2),
+                            Text(
+                              pendingData > 0 ? 'Menunggu Sinkron' : 'Antrean Kosong',
+                              style: TextStyle(
+                                fontSize: 11,
+                                color: pendingData > 0
+                                    ? const Color(0xFFFDE68A)
+                                    : Colors.white.withValues(alpha: 0.84),
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ),
+                    const SizedBox(width: 10),
+                    Expanded(
+                      child: Container(
+                        padding: const EdgeInsets.all(12),
+                        decoration: BoxDecoration(
+                          color: failedPhotos > 0
+                              ? const Color(0xFF7F1D1D).withValues(alpha: 0.60)
+                              : Colors.white.withValues(alpha: 0.14),
+                          borderRadius: BorderRadius.circular(12),
+                          border: Border.all(
+                            color: failedPhotos > 0
+                                ? const Color(0xFFFCA5A5).withValues(alpha: 0.55)
+                                : Colors.white.withValues(alpha: 0.22),
+                          ),
+                        ),
+                        child: Column(
+                          children: [
+                            Text(
+                              '$failedPhotos Foto',
+                              style: M3Theme.monoStyle(
+                                context,
+                                fontSize: 18,
+                                fontWeight: FontWeight.w800,
+                                color: failedPhotos > 0
+                                    ? const Color(0xFFFEE2E2)
+                                    : Colors.white,
+                              ),
+                            ),
+                            const SizedBox(height: 2),
+                            Text(
+                              failedPhotos > 0 ? 'Gagal Unggah' : 'Foto Aman',
+                              style: TextStyle(
+                                fontSize: 11,
+                                color: failedPhotos > 0
+                                    ? const Color(0xFFFECACA)
+                                    : Colors.white.withValues(alpha: 0.84),
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ),
+                  ],
                 ),
-                Text(
-                  '${data.pendingQueue.length} Item',
-                  style: M3Theme.monoStyle(context, fontSize: 12, color: scheme.onSurfaceVariant),
+                const SizedBox(height: 10),
+                Row(
+                  children: [
+                    Icon(Icons.schedule_rounded, size: 13.5, color: Colors.white.withValues(alpha: 0.84)),
+                    const SizedBox(width: 6),
+                    Expanded(
+                      child: Text(
+                        'Sinkron terakhir: ${_formatLastSynced(data.lastSyncAt)}',
+                        style: TextStyle(fontSize: 11.5, color: Colors.white.withValues(alpha: 0.86)),
+                      ),
+                    ),
+                  ],
                 ),
               ],
             ),
-            const SizedBox(height: 10),
+          ),
+
+          Expanded(
+            child: RefreshIndicator(
+              onRefresh: () => _runSync(context, ref, data.periode),
+              child: ListView(
+                padding: const EdgeInsets.fromLTRB(16, 14, 16, 24),
+                children: [
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    children: [
+                      const Text(
+                        'Antrean Sinkronisasi',
+                        style: TextStyle(fontWeight: FontWeight.w700, fontSize: 14),
+                      ),
+                      Text(
+                        '${data.pendingQueue.length} Item',
+                        style: M3Theme.monoStyle(context, fontSize: 12, color: scheme.onSurfaceVariant),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 10),
 
             if (data.pendingQueue.isEmpty)
               Card(
@@ -464,6 +488,9 @@ class SyncSqliteScreen extends ConsumerWidget {
             ],
           ],
         ),
+      ),
+    ),
+        ],
       ),
     );
   }

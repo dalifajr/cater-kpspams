@@ -381,92 +381,105 @@ class _MeterReadingScreenState extends ConsumerState<MeterReadingScreen> {
       ),
       body: Column(
         children: [
-          // ── Sub-Header Periode Cater (tepat di bawah Header, menampilkan nama bulan lengkap) ──
-          Container(
-            width: double.infinity,
-            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
-            decoration: BoxDecoration(
-              color: scheme.surfaceContainerLow,
-              border: Border(bottom: BorderSide(color: scheme.outlineVariant)),
-            ),
-            child: Row(
+          // ── Sky Horizon Header Periode & Status Terpadu (Varian F, tanpa banner ganda di bawah) ──
+          SkyHorizonHeader(
+            roundedBottom: true,
+            padding: const EdgeInsets.fromLTRB(16, 4, 16, 14),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Icon(
-                  Icons.calendar_month_rounded,
-                  size: 18,
-                  color: isLockedRecorded
-                      ? scheme.tertiary
-                      : (isPeriodeClosed ? scheme.error : scheme.primary),
-                ),
-                const SizedBox(width: 9),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        'Periode Cater',
-                        style: TextStyle(
-                          fontSize: 10.5,
-                          fontWeight: FontWeight.w600,
-                          color: scheme.onSurfaceVariant,
-                        ),
-                      ),
-                      Text(
-                        formattedPeriode,
-                        style: const TextStyle(fontSize: 13.5, fontWeight: FontWeight.w700),
-                      ),
-                    ],
-                  ),
-                ),
                 Row(
-                  mainAxisSize: MainAxisSize.min,
                   children: [
-                    if (isLockedRecorded && customer.sudahBayarPeriodeIni) ...[
+                    Icon(
+                      Icons.calendar_month_rounded,
+                      size: 18,
+                      color: Colors.white.withValues(alpha: 0.90),
+                    ),
+                    const SizedBox(width: 9),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            'Periode Cater',
+                            style: TextStyle(
+                              fontSize: 10.5,
+                              fontWeight: FontWeight.w600,
+                              color: Colors.white.withValues(alpha: 0.80),
+                            ),
+                          ),
+                          Text(
+                            formattedPeriode,
+                            style: const TextStyle(
+                              fontSize: 14,
+                              fontWeight: FontWeight.w800,
+                              color: Colors.white,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                    if (isLockedRecorded && customer.sudahBayarPeriodeIni)
                       Container(
-                        padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 4),
+                        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4.5),
                         decoration: BoxDecoration(
-                          color: scheme.tertiaryContainer,
+                          color: const Color(0xFF064E3B).withValues(alpha: 0.58),
                           borderRadius: BorderRadius.circular(999),
+                          border: Border.all(color: Colors.white.withValues(alpha: 0.30)),
                         ),
                         child: Row(
                           mainAxisSize: MainAxisSize.min,
                           children: [
-                            Icon(Icons.check_circle_rounded, size: 13, color: scheme.onTertiaryContainer),
-                            const SizedBox(width: 4),
+                            const Icon(Icons.check_circle_rounded, size: 13, color: Color(0xFF6EE7B7)),
+                            const SizedBox(width: 5),
                             Text(
-                              'Sudah Dibayar',
-                              style: TextStyle(
+                              'Lunas • ${customer.catatanPeriodeIni?.kanalBayar == "midtrans" ? "Cashless" : "Cash"}',
+                              style: const TextStyle(
                                 fontSize: 11,
                                 fontWeight: FontWeight.w700,
-                                color: scheme.onTertiaryContainer,
+                                color: Color(0xFFA7F3D0),
                               ),
                             ),
                           ],
                         ),
-                      ),
-                    ] else ...[
+                      )
+                    else
                       Container(
-                        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4.5),
                         decoration: BoxDecoration(
                           color: isLockedRecorded
-                              ? M3Theme.warningBg(context)
-                              : (isPeriodeClosed ? scheme.errorContainer : scheme.primaryContainer),
+                              ? const Color(0xFF78350F).withValues(alpha: 0.58)
+                              : (isPeriodeClosed
+                                  ? const Color(0xFF7F1D1D).withValues(alpha: 0.58)
+                                  : Colors.white.withValues(alpha: 0.18)),
                           borderRadius: BorderRadius.circular(999),
+                          border: Border.all(color: Colors.white.withValues(alpha: 0.28)),
                         ),
                         child: Text(
-                          isLockedRecorded ? 'Belum Bayar' : (isPeriodeClosed ? 'Ditutup' : 'Dibuka'),
+                          isLockedRecorded
+                              ? 'Tercatat • Belum Bayar'
+                              : (isPeriodeClosed ? 'Ditutup' : 'Dibuka'),
                           style: TextStyle(
                             fontSize: 11,
                             fontWeight: FontWeight.w700,
                             color: isLockedRecorded
-                                ? M3Theme.warningFg(context)
-                                : (isPeriodeClosed ? scheme.onErrorContainer : scheme.onPrimaryContainer),
+                                ? const Color(0xFFFDE68A)
+                                : (isPeriodeClosed ? const Color(0xFFFECACA) : Colors.white),
                           ),
                         ),
                       ),
-                    ],
                   ],
                 ),
+                if (isLockedRecorded && customer.sudahBayarPeriodeIni && customer.catatanPeriodeIni?.tanggalBayar != null) ...[
+                  const SizedBox(height: 6),
+                  Text(
+                    'Dibayar melalui ${_formatKanalBayar(customer.catatanPeriodeIni?.kanalBayar)} pada ${BillingCalculator.formatDateTime(customer.catatanPeriodeIni!.tanggalBayar)}',
+                    style: TextStyle(
+                      fontSize: 11.2,
+                      color: Colors.white.withValues(alpha: 0.86),
+                    ),
+                  ),
+                ],
               ],
             ),
           ),
@@ -493,7 +506,7 @@ class _MeterReadingScreenState extends ConsumerState<MeterReadingScreen> {
                             const SizedBox(width: 8),
                             Expanded(
                               child: Text(
-                                'Tunggakan ${customer.jumlahTunggakan} bln (${BillingCalculator.formatRupiah(customer.totalTunggakan)}) — Tap untuk Bayar Tunai',
+                                'Tunggakan ${customer.jumlahTunggakan} bln (${BillingCalculator.formatRupiah(customer.totalTunggakan)}) • Bayar Cash / Cashless',
                                 style: TextStyle(
                                   fontSize: 12,
                                   fontWeight: FontWeight.w700,
@@ -511,90 +524,32 @@ class _MeterReadingScreenState extends ConsumerState<MeterReadingScreen> {
 
                   // ── MODE TERKUNCI: Sudah dicatat pada periode ini ──
                   if (isLockedRecorded) ...[
-                    Container(
-                      padding: const EdgeInsets.all(14),
-                      decoration: BoxDecoration(
-                        color: customer.sudahBayarPeriodeIni
-                            ? scheme.tertiaryContainer
-                            : M3Theme.warningBg(context),
-                        borderRadius: BorderRadius.circular(14),
-                      ),
-                      child: Row(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Icon(
-                            customer.sudahBayarPeriodeIni
-                                ? Icons.verified_rounded
-                                : Icons.lock_rounded,
-                            color: customer.sudahBayarPeriodeIni
-                                ? scheme.onTertiaryContainer
-                                : M3Theme.warningFg(context),
-                            size: 20,
-                          ),
-                          const SizedBox(width: 10),
-                          Expanded(
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                Row(
-                                  children: [
-                                    Expanded(
-                                      child: Text(
-                                        customer.sudahBayarPeriodeIni
-                                            ? 'Sudah Tercatat & Sudah Dibayar'
-                                            : 'Sudah Tercatat & Terkunci — Belum Bayar',
-                                        style: TextStyle(
-                                          fontWeight: FontWeight.w700,
-                                          color: customer.sudahBayarPeriodeIni
-                                              ? scheme.onTertiaryContainer
-                                              : M3Theme.warningFg(context),
-                                        ),
-                                      ),
-                                    ),
-                                    if (customer.sudahBayarPeriodeIni)
-                                      Container(
-                                        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
-                                        decoration: BoxDecoration(
-                                          color: customer.catatanPeriodeIni?.kanalBayar == 'midtrans'
-                                              ? scheme.primary
-                                              : scheme.tertiary,
-                                          borderRadius: BorderRadius.circular(999),
-                                        ),
-                                        child: Text(
-                                          customer.catatanPeriodeIni?.kanalBayar == 'midtrans'
-                                              ? 'Cashless'
-                                              : 'Cash',
-                                          style: TextStyle(
-                                            fontSize: 10.5,
-                                            fontWeight: FontWeight.w700,
-                                            color: customer.catatanPeriodeIni?.kanalBayar == 'midtrans'
-                                                ? scheme.onPrimary
-                                                : scheme.onTertiary,
-                                          ),
-                                        ),
-                                      ),
-                                  ],
+                    if (_savedStatusNote != null) ...[
+                      Container(
+                        padding: const EdgeInsets.all(12),
+                        decoration: BoxDecoration(
+                          color: scheme.primaryContainer,
+                          borderRadius: BorderRadius.circular(12),
+                        ),
+                        child: Row(
+                          children: [
+                            Icon(Icons.info_outline_rounded, size: 18, color: scheme.onPrimaryContainer),
+                            const SizedBox(width: 8),
+                            Expanded(
+                              child: Text(
+                                _savedStatusNote!,
+                                style: TextStyle(
+                                  fontSize: 12,
+                                  fontWeight: FontWeight.w600,
+                                  color: scheme.onPrimaryContainer,
                                 ),
-                                const SizedBox(height: 3),
-                                Text(
-                                  _savedStatusNote ??
-                                      (customer.sudahBayarPeriodeIni
-                                          ? 'Tagihan periode $formattedPeriode telah dibayar melalui ${_formatKanalBayar(customer.catatanPeriodeIni?.kanalBayar)}${customer.catatanPeriodeIni?.tanggalBayar != null ? ' pada ${BillingCalculator.formatDateTime(customer.catatanPeriodeIni!.tanggalBayar)}' : ''}.'
-                                          : 'Pelanggan sudah tercatat pada periode ini namun belum membayar. Gunakan ikon dompet di bawah untuk menerima pembayaran Cash atau Cashless, atau bendera untuk lapor salah catat.'),
-                                  style: TextStyle(
-                                    fontSize: 12.2,
-                                    color: customer.sudahBayarPeriodeIni
-                                        ? scheme.onTertiaryContainer
-                                        : M3Theme.warningFg(context),
-                                  ),
-                                ),
-                              ],
+                              ),
                             ),
-                          ),
-                        ],
+                          ],
+                        ),
                       ),
-                    ),
-                    const SizedBox(height: 12),
+                      const SizedBox(height: 12),
+                    ],
 
                     if (customer.catatanPeriodeIni != null) ...[
                       // Dokumentasi Foto Meter Air

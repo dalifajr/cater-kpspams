@@ -1382,60 +1382,85 @@ class _CashPaymentScreenState extends ConsumerState<CashPaymentScreen> {
                 : Column(
                     key: const ValueKey('pay_content'),
                     children: [
-                      // Kartu Identitas + Ringkas Tunggakan
-                      Padding(
-                        padding: const EdgeInsets.fromLTRB(16, 14, 16, 12),
-                        child: Card(
-                          child: Padding(
-                            padding: const EdgeInsets.all(14),
-                            child: Row(
-                              children: [
-                                Expanded(
-                                  child: Column(
-                                    crossAxisAlignment:
-                                        CrossAxisAlignment.start,
-                                    children: [
-                                      Text(
-                                        '${widget.customer.nomorIdPelanggan} • ${widget.customer.namaLengkap}',
-                                        style: const TextStyle(
-                                            fontWeight: FontWeight.w700,
-                                            fontSize: 14.5),
-                                      ),
-                                      const SizedBox(height: 2),
-                                      Text(
-                                        '${_resolveJalurLabel()} • ${widget.customer.alamat}',
-                                        maxLines: 1,
-                                        overflow: TextOverflow.ellipsis,
-                                        style: TextStyle(
-                                            fontSize: 12,
-                                            color: scheme.onSurfaceVariant),
-                                      ),
-                                    ],
-                                  ),
-                                ),
-                                if (totalTunggakan > 0) ...[
-                                  const SizedBox(width: 8),
-                                  Container(
-                                    padding: const EdgeInsets.symmetric(
-                                        horizontal: 9, vertical: 5),
-                                    decoration: BoxDecoration(
-                                      color: scheme.errorContainer,
-                                      borderRadius: BorderRadius.circular(10),
+                      // Sky Horizon Header Ringkas (Alamat, Jalur, & Total Tunggakan tanpa mengulang ID/Nama dari AppBar)
+                      SkyHorizonHeader(
+                        roundedBottom: true,
+                        padding: const EdgeInsets.fromLTRB(16, 4, 16, 16),
+                        child: Row(
+                          children: [
+                            Expanded(
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  Text(
+                                    _resolveJalurLabel(),
+                                    maxLines: 1,
+                                    overflow: TextOverflow.ellipsis,
+                                    style: const TextStyle(
+                                      fontSize: 13.5,
+                                      fontWeight: FontWeight.w800,
+                                      color: Colors.white,
                                     ),
-                                    child: Text(
-                                      BillingCalculator.formatRupiah(
-                                          totalTunggakan),
-                                      style: M3Theme.monoStyle(context,
-                                          fontSize: 12,
-                                          color: scheme.onErrorContainer),
+                                  ),
+                                  const SizedBox(height: 2),
+                                  Text(
+                                    widget.customer.alamat,
+                                    maxLines: 1,
+                                    overflow: TextOverflow.ellipsis,
+                                    style: TextStyle(
+                                      fontSize: 12,
+                                      color: Colors.white.withValues(alpha: 0.84),
                                     ),
                                   ),
                                 ],
-                              ],
+                              ),
                             ),
-                          ),
+                            const SizedBox(width: 10),
+                            Container(
+                              padding: const EdgeInsets.symmetric(
+                                  horizontal: 11, vertical: 6),
+                              decoration: BoxDecoration(
+                                color: totalTunggakan > 0
+                                    ? const Color(0xFF7F1D1D).withValues(alpha: 0.58)
+                                    : const Color(0xFF064E3B).withValues(alpha: 0.58),
+                                borderRadius: BorderRadius.circular(12),
+                                border: Border.all(
+                                  color: Colors.white.withValues(alpha: 0.28),
+                                ),
+                              ),
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.end,
+                                children: [
+                                  Text(
+                                    totalTunggakan > 0
+                                        ? '${_unpaidBills.length} Bln Belum Bayar'
+                                        : 'Status Tagihan',
+                                    style: TextStyle(
+                                      fontSize: 9.8,
+                                      fontWeight: FontWeight.w600,
+                                      color: Colors.white.withValues(alpha: 0.86),
+                                    ),
+                                  ),
+                                  Text(
+                                    totalTunggakan > 0
+                                        ? BillingCalculator.formatRupiah(totalTunggakan)
+                                        : 'Lunas',
+                                    style: M3Theme.monoStyle(
+                                      context,
+                                      fontSize: 13.5,
+                                      fontWeight: FontWeight.w800,
+                                      color: totalTunggakan > 0
+                                          ? const Color(0xFFFEE2E2)
+                                          : const Color(0xFFA7F3D0),
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ),
+                          ],
                         ),
                       ),
+                      const SizedBox(height: 10),
 
                       // 2 Tab Smooth Swipe Kiri <-> Kanan: Belum Bayar | Riwayat Bayar
                       Expanded(

@@ -505,7 +505,7 @@ class _MidtransQrisScreenState extends ConsumerState<MidtransQrisScreen>
                         Text(
                           'KP-SPAMS TIRTA TAMA',
                           style: TextStyle(
-                            color: Color(0xFF0B2239),
+                            color: Color(0xFF0E2238),
                             fontWeight: FontWeight.w800,
                             fontSize: 13.5,
                             letterSpacing: 0.2,
@@ -514,7 +514,7 @@ class _MidtransQrisScreenState extends ConsumerState<MidtransQrisScreen>
                         Text(
                           'QRIS Pembayaran Air Bersih',
                           style: TextStyle(
-                            color: Color(0xFF557189),
+                            color: Color(0xFF526C84),
                             fontSize: 11.5,
                           ),
                         ),
@@ -524,7 +524,7 @@ class _MidtransQrisScreenState extends ConsumerState<MidtransQrisScreen>
                       padding: const EdgeInsets.symmetric(
                           horizontal: 9, vertical: 4),
                       decoration: BoxDecoration(
-                        color: const Color(0xFFE0F2FE),
+                        color: M3Theme.brandBlueSoft,
                         borderRadius: BorderRadius.circular(999),
                       ),
                       child: Text(
@@ -534,7 +534,7 @@ class _MidtransQrisScreenState extends ConsumerState<MidtransQrisScreen>
                                 ? 'SIMULASI'
                                 : 'CASHLESS SANDBOX'),
                         style: const TextStyle(
-                          color: Color(0xFF0369A1),
+                          color: M3Theme.skyDeep,
                           fontSize: 10,
                           fontWeight: FontWeight.w800,
                         ),
@@ -543,7 +543,7 @@ class _MidtransQrisScreenState extends ConsumerState<MidtransQrisScreen>
                   ],
                 ),
                 const SizedBox(height: 12),
-                const Divider(height: 1, color: Color(0xFFE2E8F0)),
+                const Divider(height: 1, color: Color(0xFFD4E1EE)),
                 const SizedBox(height: 14),
 
                 Text(
@@ -552,7 +552,7 @@ class _MidtransQrisScreenState extends ConsumerState<MidtransQrisScreen>
                     context,
                     fontSize: 28,
                     fontWeight: FontWeight.w800,
-                    color: const Color(0xFF0369A1),
+                    color: M3Theme.skyDeep,
                   ),
                 ),
                 const SizedBox(height: 4),
@@ -560,7 +560,7 @@ class _MidtransQrisScreenState extends ConsumerState<MidtransQrisScreen>
                   '${widget.args.customer.nomorIdPelanggan} • ${widget.args.customer.namaLengkap}',
                   textAlign: TextAlign.center,
                   style: const TextStyle(
-                    color: Color(0xFF0B2239),
+                    color: Color(0xFF0E2238),
                     fontWeight: FontWeight.w700,
                     fontSize: 13,
                   ),
@@ -569,7 +569,7 @@ class _MidtransQrisScreenState extends ConsumerState<MidtransQrisScreen>
                   'Periode: $periodLabels (${widget.args.bills.length} Bulan)',
                   textAlign: TextAlign.center,
                   style: const TextStyle(
-                    color: Color(0xFF557189),
+                    color: Color(0xFF526C84),
                     fontSize: 12,
                   ),
                 ),

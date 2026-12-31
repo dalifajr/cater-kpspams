@@ -197,235 +197,233 @@ class _PrinterSettingsScreenState extends ConsumerState<PrinterSettingsScreen> {
           ),
         ],
       ),
-      body: RefreshIndicator(
-        onRefresh: () => _refreshStatus(),
-        child: ListView(
-          padding: const EdgeInsets.fromLTRB(16, 14, 16, 28),
-          children: [
-            if (kIsWeb)
-              Card(
-                child: Padding(
-                  padding: const EdgeInsets.all(16),
-                  child: Row(
+      body: Column(
+        children: [
+          if (!kIsWeb)
+            SkyHorizonHeader(
+              roundedBottom: true,
+              padding: const EdgeInsets.fromLTRB(16, 4, 16, 16),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  Row(
                     children: [
-                      Icon(Icons.info_outline_rounded, color: scheme.primary),
-                      const SizedBox(width: 10),
-                      const Expanded(
+                      Container(
+                        width: 42,
+                        height: 42,
+                        decoration: BoxDecoration(
+                          color: Colors.white.withValues(alpha: 0.18),
+                          borderRadius: BorderRadius.circular(12),
+                          border: Border.all(
+                            color: Colors.white.withValues(alpha: 0.30),
+                          ),
+                        ),
+                        child: Icon(
+                          _isConnected
+                              ? Icons.bluetooth_connected_rounded
+                              : Icons.print_outlined,
+                          color: Colors.white,
+                        ),
+                      ),
+                      const SizedBox(width: 12),
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              _isConnected
+                                  ? (savedName ?? 'Printer Tersambung')
+                                  : (savedName != null
+                                      ? 'Tersimpan: $savedName'
+                                      : 'Belum Ada Printer Tersambung'),
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: const TextStyle(
+                                fontWeight: FontWeight.w800,
+                                fontSize: 14.5,
+                                color: Colors.white,
+                              ),
+                            ),
+                            const SizedBox(height: 2),
+                            Text(
+                              savedMac != null
+                                  ? 'MAC: $savedMac'
+                                  : 'Pilih perangkat printer di daftar bawah',
+                              style: M3Theme.monoStyle(
+                                context,
+                                fontSize: 11.2,
+                                fontWeight: FontWeight.w500,
+                                color: Colors.white.withValues(alpha: 0.84),
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                      Container(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 9,
+                          vertical: 4,
+                        ),
+                        decoration: BoxDecoration(
+                          color: _isConnected
+                              ? const Color(0xFF064E3B).withValues(alpha: 0.56)
+                              : const Color(0xFF78350F).withValues(alpha: 0.56),
+                          borderRadius: BorderRadius.circular(999),
+                          border: Border.all(
+                            color: Colors.white.withValues(alpha: 0.28),
+                          ),
+                        ),
                         child: Text(
-                          'Koneksi printer Bluetooth Thermal hanya berjalan pada aplikasi Android (.apk). Pada pratinjau browser web, cetak struk menggunakan mode pratinjau.',
-                          style: TextStyle(fontSize: 12.5),
+                          _isConnected ? 'Tersambung' : 'Terputus',
+                          style: TextStyle(
+                            fontSize: 10.5,
+                            fontWeight: FontWeight.w700,
+                            color: _isConnected
+                                ? const Color(0xFFA7F3D0)
+                                : const Color(0xFFFDE68A),
+                          ),
                         ),
                       ),
                     ],
                   ),
-                ),
-              )
-            else ...[
-              // Kartu Status Bluetooth & Printer Aktif
-              Card(
-                clipBehavior: Clip.antiAlias,
-                child: Stack(
-                  children: [
-                    const Positioned(
-                      top: 0,
-                      left: 0,
-                      right: 0,
-                      child: WaterHorizonBackground(
-                        height: 68,
-                        primaryOpacity: 0.08,
-                        secondaryOpacity: 0.04,
+                  const SizedBox(height: 11),
+                  Wrap(
+                    spacing: 6,
+                    runSpacing: 6,
+                    children: [
+                      _statusChip(
+                        context,
+                        icon: _btEnabled
+                            ? Icons.bluetooth_rounded
+                            : Icons.bluetooth_disabled_rounded,
+                        label: _btEnabled ? 'Bluetooth Aktif' : 'Bluetooth Mati',
+                        ok: _btEnabled,
                       ),
-                    ),
-                    Padding(
-                      padding: const EdgeInsets.all(16),
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Row(
-                            children: [
-                              Container(
-                                width: 42,
-                                height: 42,
-                                decoration: BoxDecoration(
-                                  color: _isConnected
-                                      ? scheme.tertiaryContainer
-                                      : scheme.primaryContainer,
-                                  borderRadius: BorderRadius.circular(12),
-                                ),
-                                child: Icon(
-                                  _isConnected
-                                      ? Icons.bluetooth_connected_rounded
-                                      : Icons.print_outlined,
-                                  color: _isConnected
-                                      ? scheme.onTertiaryContainer
-                                      : scheme.onPrimaryContainer,
-                                ),
-                              ),
-                              const SizedBox(width: 12),
-                              Expanded(
-                                child: Column(
-                                  crossAxisAlignment: CrossAxisAlignment.start,
-                                  children: [
-                                    Text(
-                                      _isConnected
-                                          ? (savedName ?? 'Printer Tersambung')
-                                          : (savedName != null
-                                              ? 'Tersimpan: $savedName'
-                                              : 'Belum Ada Printer Tersambung'),
-                                      maxLines: 1,
-                                      overflow: TextOverflow.ellipsis,
-                                      style: const TextStyle(
-                                        fontWeight: FontWeight.w800,
-                                        fontSize: 14.5,
-                                      ),
-                                    ),
-                                    const SizedBox(height: 2),
-                                    Text(
-                                      savedMac != null
-                                          ? 'MAC: $savedMac'
-                                          : 'Pilih perangkat printer di daftar bawah',
-                                      style: M3Theme.monoStyle(
-                                        context,
-                                        fontSize: 11.2,
-                                        fontWeight: FontWeight.w400,
-                                        color: scheme.onSurfaceVariant,
-                                      ),
-                                    ),
-                                  ],
-                                ),
-                              ),
-                              Container(
-                                padding: const EdgeInsets.symmetric(
-                                  horizontal: 9,
-                                  vertical: 4,
-                                ),
-                                decoration: BoxDecoration(
-                                  color: _isConnected
-                                      ? scheme.tertiaryContainer
-                                      : M3Theme.warningBg(context),
-                                  borderRadius: BorderRadius.circular(999),
-                                ),
-                                child: Text(
-                                  _isConnected ? 'Tersambung' : 'Terputus',
-                                  style: TextStyle(
-                                    fontSize: 10.5,
-                                    fontWeight: FontWeight.w700,
-                                    color: _isConnected
-                                        ? scheme.onTertiaryContainer
-                                        : M3Theme.warningFg(context),
-                                  ),
-                                ),
-                              ),
-                            ],
-                          ),
-                          const SizedBox(height: 12),
-
-                          // Status Chip Izin & Bluetooth HP
-                          Wrap(
-                            spacing: 6,
-                            runSpacing: 6,
-                            children: [
-                              _statusChip(
-                                context,
-                                icon: _btEnabled
-                                    ? Icons.bluetooth_rounded
-                                    : Icons.bluetooth_disabled_rounded,
-                                label: _btEnabled
-                                    ? 'Bluetooth Aktif'
-                                    : 'Bluetooth Mati',
-                                ok: _btEnabled,
-                              ),
-                              _statusChip(
-                                context,
-                                icon: _hasPermission
-                                    ? Icons.verified_user_outlined
-                                    : Icons.gpp_maybe_outlined,
-                                label: _hasPermission
-                                    ? 'Izin Bluetooth OK'
-                                    : 'Perlu Izin Bluetooth',
-                                ok: _hasPermission,
-                              ),
-                            ],
-                          ),
-                          const SizedBox(height: 14),
-
-                          if (!_hasPermission)
-                            FilledButton.icon(
-                              onPressed: () =>
-                                  _refreshStatus(requestPermIfNeeded: true),
-                              icon: const Icon(Icons.security_rounded, size: 18),
-                              label: const Text('Izinkan Akses Bluetooth'),
-                            )
-                          else if (!_btEnabled)
-                            FilledButton.icon(
-                              onPressed: () async {
-                                await printer.openBluetoothSettings();
-                              },
-                              icon: const Icon(Icons.settings_bluetooth_rounded,
-                                  size: 18),
-                              label: const Text('Aktifkan Bluetooth di Pengaturan'),
-                            )
-                          else
-                            Row(
-                              children: [
-                                Expanded(
-                                  child: FilledButton.icon(
-                                    onPressed: _isPrinting
-                                        ? null
-                                        : () {
-                                            if (hasPendingReceipt) {
-                                              _printReceipt(
-                                                widget.pendingReceiptText!,
-                                                label: 'Struk',
-                                              );
-                                            } else {
-                                              _printTestSample();
-                                            }
-                                          },
-                                    icon: _isPrinting
-                                        ? SizedBox(
-                                            width: 16,
-                                            height: 16,
-                                            child: CircularProgressIndicator(
-                                              strokeWidth: 2,
-                                              color: scheme.onPrimary,
-                                            ),
-                                          )
-                                        : const Icon(Icons.print_rounded,
-                                            size: 18),
-                                    label: Text(
-                                      _isPrinting
-                                          ? 'Mencetak...'
-                                          : (hasPendingReceipt
-                                              ? 'Cetak Struk Sekarang'
-                                              : 'Cetak Uji Struk 58mm'),
-                                    ),
-                                  ),
-                                ),
-                                if (_isConnected) ...[
-                                  const SizedBox(width: 8),
-                                  OutlinedButton(
-                                    onPressed: _disconnect,
-                                    style: OutlinedButton.styleFrom(
-                                      minimumSize: const Size(0, 48),
-                                      padding: const EdgeInsets.symmetric(
-                                          horizontal: 14),
-                                    ),
-                                    child: const Text('Putuskan'),
-                                  ),
-                                ],
-                              ],
+                      _statusChip(
+                        context,
+                        icon: _hasPermission
+                            ? Icons.verified_user_outlined
+                            : Icons.gpp_maybe_outlined,
+                        label: _hasPermission
+                            ? 'Izin Bluetooth OK'
+                            : 'Perlu Izin Bluetooth',
+                        ok: _hasPermission,
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 12),
+                  if (!_hasPermission)
+                    FilledButton.icon(
+                      onPressed: () =>
+                          _refreshStatus(requestPermIfNeeded: true),
+                      style: FilledButton.styleFrom(
+                        backgroundColor: Colors.white,
+                        foregroundColor: M3Theme.skyDeep,
+                      ),
+                      icon: const Icon(Icons.security_rounded, size: 18),
+                      label: const Text('Izinkan Akses Bluetooth'),
+                    )
+                  else if (!_btEnabled)
+                    FilledButton.icon(
+                      onPressed: () async {
+                        await printer.openBluetoothSettings();
+                      },
+                      style: FilledButton.styleFrom(
+                        backgroundColor: Colors.white,
+                        foregroundColor: M3Theme.skyDeep,
+                      ),
+                      icon: const Icon(Icons.settings_bluetooth_rounded,
+                          size: 18),
+                      label: const Text('Aktifkan Bluetooth di Pengaturan'),
+                    )
+                  else
+                    Row(
+                      children: [
+                        Expanded(
+                          child: FilledButton.icon(
+                            onPressed: _isPrinting
+                                ? null
+                                : () {
+                                    if (hasPendingReceipt) {
+                                      _printReceipt(
+                                        widget.pendingReceiptText!,
+                                        label: 'Struk',
+                                      );
+                                    } else {
+                                      _printTestSample();
+                                    }
+                                  },
+                            style: FilledButton.styleFrom(
+                              backgroundColor: Colors.white,
+                              foregroundColor: M3Theme.skyDeep,
                             ),
+                            icon: _isPrinting
+                                ? const SizedBox(
+                                    width: 16,
+                                    height: 16,
+                                    child: CircularProgressIndicator(
+                                      strokeWidth: 2,
+                                      color: M3Theme.skyDeep,
+                                    ),
+                                  )
+                                : const Icon(Icons.print_rounded, size: 18),
+                            label: Text(
+                              _isPrinting
+                                  ? 'Mencetak...'
+                                  : (hasPendingReceipt
+                                      ? 'Cetak Struk Sekarang'
+                                      : 'Cetak Uji Struk 58mm'),
+                            ),
+                          ),
+                        ),
+                        if (_isConnected) ...[
+                          const SizedBox(width: 8),
+                          OutlinedButton(
+                            onPressed: _disconnect,
+                            style: OutlinedButton.styleFrom(
+                              minimumSize: const Size(0, 48),
+                              foregroundColor: Colors.white,
+                              side: BorderSide(
+                                color: Colors.white.withValues(alpha: 0.45),
+                              ),
+                              padding:
+                                  const EdgeInsets.symmetric(horizontal: 14),
+                            ),
+                            child: const Text('Putuskan'),
+                          ),
                         ],
-                      ),
+                      ],
                     ),
-                  ],
-                ),
+                ],
               ),
+            ),
 
-              const SizedBox(height: 14),
-
-              // Panduan Pairing + Tombol Pengaturan Bluetooth HP
+          Expanded(
+            child: RefreshIndicator(
+              onRefresh: () => _refreshStatus(),
+              child: ListView(
+                padding: const EdgeInsets.fromLTRB(16, 12, 16, 28),
+                children: [
+                  if (kIsWeb)
+                    Card(
+                      child: Padding(
+                        padding: const EdgeInsets.all(16),
+                        child: Row(
+                          children: [
+                            Icon(Icons.info_outline_rounded, color: scheme.primary),
+                            const SizedBox(width: 10),
+                            const Expanded(
+                              child: Text(
+                                'Koneksi printer Bluetooth Thermal hanya berjalan pada aplikasi Android (.apk). Pada pratinjau browser web, cetak struk menggunakan mode pratinjau.',
+                                style: TextStyle(fontSize: 12.5),
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    )
+                  else ...[
+                    // Panduan Pairing + Tombol Pengaturan Bluetooth HP
               Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
@@ -606,6 +604,9 @@ class _PrinterSettingsScreenState extends ConsumerState<PrinterSettingsScreen> {
           ],
         ),
       ),
+    ),
+        ],
+      ),
     );
   }
 
@@ -615,14 +616,16 @@ class _PrinterSettingsScreenState extends ConsumerState<PrinterSettingsScreen> {
     required String label,
     required bool ok,
   }) {
-    final scheme = Theme.of(context).colorScheme;
-    final bg = ok ? scheme.tertiaryContainer : M3Theme.warningBg(context);
-    final fg = ok ? scheme.onTertiaryContainer : M3Theme.warningFg(context);
+    final bg = ok
+        ? const Color(0xFF064E3B).withValues(alpha: 0.45)
+        : const Color(0xFF78350F).withValues(alpha: 0.55);
+    final fg = ok ? const Color(0xFFA7F3D0) : const Color(0xFFFDE68A);
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 4),
       decoration: BoxDecoration(
         color: bg,
         borderRadius: BorderRadius.circular(999),
+        border: Border.all(color: Colors.white.withValues(alpha: 0.22)),
       ),
       child: Row(
         mainAxisSize: MainAxisSize.min,
