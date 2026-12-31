@@ -1352,36 +1352,34 @@ class _CashPaymentScreenState extends ConsumerState<CashPaymentScreen> {
         ],
       ),
       bottomNavigationBar: _buildStickyArrearsActionBar(context),
-      body: AnimatedSwitcher(
-        duration: const Duration(milliseconds: 220),
-        switchInCurve: Curves.easeOutCubic,
-        child: _isLoading
-            ? const Center(
-                key: ValueKey('pay_loading'),
-                child: CircularProgressIndicator())
-            : _error != null
-                ? Center(
-                    key: const ValueKey('pay_error'),
-                    child: Padding(
-                      padding: const EdgeInsets.all(24),
-                      child: Column(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          Icon(Icons.wifi_off_rounded,
-                              size: 42, color: scheme.error),
-                          const SizedBox(height: 10),
-                          Text(_error!, textAlign: TextAlign.center),
-                          const SizedBox(height: 14),
-                          FilledButton(
-                              onPressed: _loadBills,
-                              child: const Text('Coba Lagi')),
-                        ],
-                      ),
+      body: _isLoading
+          ? const Center(
+              key: ValueKey('pay_loading'),
+              child: CircularProgressIndicator(),
+            )
+          : _error != null
+              ? Center(
+                  key: const ValueKey('pay_error'),
+                  child: Padding(
+                    padding: const EdgeInsets.all(24),
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Icon(Icons.wifi_off_rounded,
+                            size: 42, color: scheme.error),
+                        const SizedBox(height: 10),
+                        Text(_error!, textAlign: TextAlign.center),
+                        const SizedBox(height: 14),
+                        FilledButton(
+                            onPressed: _loadBills,
+                            child: const Text('Coba Lagi')),
+                      ],
                     ),
-                  )
-                : Column(
-                    key: const ValueKey('pay_content'),
-                    children: [
+                  ),
+                )
+              : Column(
+                  key: const ValueKey('pay_content'),
+                  children: [
                       // Sky Horizon Header Ringkas (Alamat, Jalur, & Total Tunggakan tanpa mengulang ID/Nama dari AppBar)
                       SkyHorizonHeader(
                         roundedBottom: true,
@@ -1912,7 +1910,6 @@ class _CashPaymentScreenState extends ConsumerState<CashPaymentScreen> {
                       ),
                     ],
                   ),
-      ),
     );
   }
 

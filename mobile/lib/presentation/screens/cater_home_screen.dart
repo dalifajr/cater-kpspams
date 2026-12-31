@@ -32,8 +32,6 @@ class _CaterHomeScreenState extends ConsumerState<CaterHomeScreen> {
   String _filter = 'semua'; // semua | belum | sudah | tercatat_belum_bayar
   int? _selectedJalurId; // null = Semua Jalur
   int _setoranSubTab = 0; // 0 = Belum Disetor, 1 = Riwayat Setoran
-  int _previousTab = 0;
-  int _tabSlideDir = 1; // 1 = geser kanan, -1 = geser kiri
   AppUpdateInfo? _availableUpdate;
   bool _isCheckingUpdate = false;
   bool _autoPromptedUpdate = false;
@@ -716,10 +714,6 @@ class _CaterHomeScreenState extends ConsumerState<CaterHomeScreen> {
     final data = ref.watch(caterDataProvider);
     final themeMode = ref.watch(themeModeProvider);
     final selectedTab = ref.watch(caterHomeTabProvider);
-    if (selectedTab != _previousTab) {
-      _tabSlideDir = selectedTab > _previousTab ? 1 : -1;
-      _previousTab = selectedTab;
-    }
     final scheme = Theme.of(context).colorScheme;
     final assignedJalurs = _resolveAssignedJalurs(auth, data);
 
@@ -732,34 +726,13 @@ class _CaterHomeScreenState extends ConsumerState<CaterHomeScreen> {
         ? assignedJalurs.where((j) => j.jalurId == _selectedJalurId).firstOrNull
         : null;
 
-    final String appBarTitle;
-    final String appBarSub;
-    switch (selectedTab) {
-      case 0:
-        appBarTitle = 'Beranda Cater';
-        appBarSub = '';
-        break;
-      case 1:
-        final catatScoped = _customersInSelectedJalur(data.customers);
-        final catatRecorded = catatScoped.where((c) => c.sudahDicatatPeriodeIni).length;
-        final catatPaid = catatScoped.where((c) => c.sudahBayarPeriodeIni).length;
-        appBarTitle = selectedJalurObj != null
-            ? (selectedJalurObj.namaJalur.isNotEmpty ? selectedJalurObj.namaJalur : 'Kode ${selectedJalurObj.kodeJalur}')
-            : 'Catat Meter';
-        appBarSub = '$catatRecorded / ${catatScoped.length} Tercatat • $catatPaid Bayar';
-        break;
-      case 2:
-        appBarTitle = 'Tunggakan Pelanggan';
-        appBarSub = '${assignedJalurs.length} Jalur Penugasan • Ceklis & Pelunasan';
-        break;
-      case 3:
-        appBarTitle = 'Setoran Tunai';
-        appBarSub = 'Verifikasi Bendahara • FIFO';
-        break;
-      default:
-        appBarTitle = 'Akun Petugas';
-        appBarSub = '';
-    }
+    final catatScoped = _customersInSelectedJalur(data.customers);
+    final catatRecorded = catatScoped.where((c) => c.sudahDicatatPeriodeIni).length;
+    final catatPaid = catatScoped.where((c) => c.sudahBayarPeriodeIni).length;
+    final catatTitle = selectedJalurObj != null
+        ? (selectedJalurObj.namaJalur.isNotEmpty ? selectedJalurObj.namaJalur : 'Kode ${selectedJalurObj.kodeJalur}')
+        : 'Catat Meter';
+    final catatSub = '$catatRecorded / ${catatScoped.length} Tercatat • $catatPaid Bayar';
 
     Future<void> triggerSyncAll() async {
       final ok = await ref
@@ -787,93 +760,91 @@ class _CaterHomeScreenState extends ConsumerState<CaterHomeScreen> {
       }
     }
 
+    final topPad = MediaQuery.viewPaddingOf(context).top;
+
     return AnnotatedRegion<SystemUiOverlayStyle>(
       value: SystemUiOverlayStyle.light,
       child: Scaffold(
-        appBar: selectedTab == 0
-            ? null
-            : AppBar(
-                title: AnimatedSwitcher(
-                  duration: const Duration(milliseconds: 180),
-                  switchInCurve: Curves.easeOut,
-                  switchOutCurve: Curves.easeIn,
-                  layoutBuilder: (currentChild, previousChildren) => Stack(
-                    alignment: Alignment.centerLeft,
-                    children: [
-                      ...previousChildren,
-                      ?currentChild,
-                    ],
-                  ),
-                  child: Column(
-                    key: ValueKey('appbar_${selectedTab}_$appBarTitle'),
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(appBarTitle, style: const TextStyle(color: Colors.white)),
-                      if (appBarSub.isNotEmpty)
-                        Text(
-                          appBarSub,
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: TextStyle(fontSize: 12, color: Colors.white.withValues(alpha: 0.84)),
+        body: Column(
+          children: [
+            // Strip status bar biru solid permanen di puncak agar clock/baterai selalu kontras
+            Container(
+              width: double.infinity,
+              height: topPad,
+              color: M3Theme.headerTopColor(context),
+            ),
+            Expanded(
+              child: MediaQuery.removePadding(
+                context: context,
+                removeTop: true,
+                child: _SmoothTabStack(
+                  selectedIndex: selectedTab,
+                  children: [
+                    // Tab 0: Beranda (tanpa AppBar ganda)
+                    _buildBerandaTab(
+                      context,
+                      auth,
+                      data,
+                      assignedJalurs,
+                      onSyncPressed: triggerSyncAll,
+                    ),
+                    // Tab 1: Catat Meter
+                    Column(
+                      children: [
+                        _buildTabTopBar(
+                          context,
+                          title: catatTitle,
+                          subtitle: catatSub,
+                          isSyncing: data.isSyncing,
+                          onSync: triggerSyncAll,
                         ),
-                    ],
-                  ),
+                        Expanded(child: _buildCatatTab(context, data, assignedJalurs)),
+                      ],
+                    ),
+                    // Tab 2: Tunggakan Pelanggan
+                    Column(
+                      children: [
+                        _buildTabTopBar(
+                          context,
+                          title: 'Tunggakan Pelanggan',
+                          subtitle: '${assignedJalurs.length} Jalur Penugasan • Ceklis & Pelunasan',
+                          isSyncing: data.isSyncing,
+                          onSync: triggerSyncAll,
+                        ),
+                        Expanded(child: ArrearsTabView(assignedJalurs: assignedJalurs)),
+                      ],
+                    ),
+                    // Tab 3: Setoran Tunai
+                    Column(
+                      children: [
+                        _buildTabTopBar(
+                          context,
+                          title: 'Setoran Tunai',
+                          subtitle: 'Verifikasi Bendahara • FIFO',
+                          isSyncing: data.isSyncing,
+                          onSync: triggerSyncAll,
+                        ),
+                        Expanded(child: _buildSetoranTab(context, data)),
+                      ],
+                    ),
+                    // Tab 4: Akun Petugas
+                    Column(
+                      children: [
+                        _buildTabTopBar(
+                          context,
+                          title: 'Akun Petugas',
+                          subtitle: '',
+                          isSyncing: data.isSyncing,
+                          onSync: triggerSyncAll,
+                        ),
+                        Expanded(child: _buildAkunTab(context, auth, data, assignedJalurs, themeMode)),
+                      ],
+                    ),
+                  ],
                 ),
-                actions: [
-                  IconButton(
-                    tooltip: 'Sinkronkan dengan Server',
-                    onPressed: data.isSyncing ? null : triggerSyncAll,
-                    icon: data.isSyncing
-                        ? const SizedBox(
-                            width: 18,
-                            height: 18,
-                            child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white),
-                          )
-                        : const Icon(Icons.sync_rounded),
-                  ),
-                ],
               ),
-        body: AnimatedSwitcher(
-          duration: const Duration(milliseconds: 220),
-          reverseDuration: const Duration(milliseconds: 140),
-          transitionBuilder: (child, animation) {
-            final isIncoming = child.key == ValueKey('tab_$selectedTab');
-            if (!isIncoming) {
-              // Fade-Through M3: tab lama menghilang lebih dulu sebelum tab baru muncul (bebas ghost overlap)
-              return FadeTransition(
-                opacity: CurvedAnimation(
-                  parent: animation,
-                  curve: const Interval(0.68, 1.0, curve: Curves.easeIn),
-                ),
-                child: child,
-              );
-            }
-            final fadeIn = CurvedAnimation(
-              parent: animation,
-              curve: const Interval(0.28, 1.0, curve: Curves.easeOutCubic),
-            );
-            final slideIn = Tween<Offset>(
-              begin: Offset(0.032 * _tabSlideDir, 0),
-              end: Offset.zero,
-            ).animate(fadeIn);
-            return FadeTransition(
-              opacity: fadeIn,
-              child: SlideTransition(
-                position: slideIn,
-                child: child,
-              ),
-            );
-          },
-          child: KeyedSubtree(
-            key: ValueKey('tab_$selectedTab'),
-            child: switch (selectedTab) {
-              0 => _buildBerandaTab(context, auth, data, assignedJalurs, onSyncPressed: triggerSyncAll),
-              1 => _buildCatatTab(context, data, assignedJalurs),
-              2 => ArrearsTabView(assignedJalurs: assignedJalurs),
-              3 => _buildSetoranTab(context, data),
-              _ => _buildAkunTab(context, auth, data, assignedJalurs, themeMode),
-            },
-          ),
+            ),
+          ],
         ),
         // 5-Tab Bottom Navigation Bar: Beranda, Catat, Tunggakan, Setoran, Akun
         bottomNavigationBar: Container(
@@ -925,6 +896,65 @@ class _CaterHomeScreenState extends ConsumerState<CaterHomeScreen> {
             ],
           ),
         ),
+      ),
+    );
+  }
+
+  /// Header atas stabil di dalam masing-masing tab agar tidak ada lompatan AppBar saat berpindah tab.
+  Widget _buildTabTopBar(
+    BuildContext context, {
+    required String title,
+    required String subtitle,
+    required bool isSyncing,
+    required VoidCallback onSync,
+  }) {
+    return Container(
+      width: double.infinity,
+      height: subtitle.isEmpty ? 52 : 56,
+      color: M3Theme.headerTopColor(context),
+      padding: const EdgeInsets.fromLTRB(16, 0, 6, 0),
+      child: Row(
+        children: [
+          Expanded(
+            child: Column(
+              mainAxisAlignment: MainAxisAlignment.center,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  title,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: const TextStyle(
+                    fontSize: 16.5,
+                    fontWeight: FontWeight.w700,
+                    color: Colors.white,
+                  ),
+                ),
+                if (subtitle.isNotEmpty)
+                  Text(
+                    subtitle,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: TextStyle(
+                      fontSize: 12,
+                      color: Colors.white.withValues(alpha: 0.84),
+                    ),
+                  ),
+              ],
+            ),
+          ),
+          IconButton(
+            tooltip: 'Sinkronkan dengan Server',
+            onPressed: isSyncing ? null : onSync,
+            icon: isSyncing
+                ? const SizedBox(
+                    width: 18,
+                    height: 18,
+                    child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white),
+                  )
+                : const Icon(Icons.sync_rounded, color: Colors.white),
+          ),
+        ],
       ),
     );
   }
@@ -1042,16 +1072,12 @@ class _CaterHomeScreenState extends ConsumerState<CaterHomeScreen> {
     return RefreshIndicator(
       onRefresh: () => ref.read(caterDataProvider.notifier).pullFromServer(periode: data.periode),
       child: ListView(
+        physics: const AlwaysScrollableScrollPhysics(parent: ClampingScrollPhysics()),
         padding: const EdgeInsets.only(bottom: 24),
         children: [
           // ── SKY HORIZON SPLIT HERO TERPADU (Status Bar -> Header -> Dock Melayang tanpa celah) ──
           SkyHorizonSplitHero(
-            headerPadding: EdgeInsets.fromLTRB(
-              16,
-              MediaQuery.of(context).padding.top + 18,
-              16,
-              0,
-            ),
+            headerPadding: const EdgeInsets.fromLTRB(16, 14, 16, 0),
             headerChild: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
@@ -2716,6 +2742,73 @@ class _CaterHomeScreenState extends ConsumerState<CaterHomeScreen> {
             ),
           ),
         ),
+      ),
+    );
+  }
+}
+
+class _SmoothTabStack extends StatefulWidget {
+  final int selectedIndex;
+  final List<Widget> children;
+
+  const _SmoothTabStack({
+    required this.selectedIndex,
+    required this.children,
+  });
+
+  @override
+  State<_SmoothTabStack> createState() => _SmoothTabStackState();
+}
+
+class _SmoothTabStackState extends State<_SmoothTabStack>
+    with SingleTickerProviderStateMixin {
+  late final AnimationController _controller;
+  late final Animation<double> _fade;
+  int _direction = 1;
+
+  @override
+  void initState() {
+    super.initState();
+    _controller = AnimationController(
+      vsync: this,
+      duration: const Duration(milliseconds: 170),
+      value: 1.0,
+    );
+    _fade = _controller.drive(CurveTween(curve: Curves.easeOutCubic));
+  }
+
+  @override
+  void didUpdateWidget(covariant _SmoothTabStack oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.selectedIndex != widget.selectedIndex) {
+      _direction = widget.selectedIndex > oldWidget.selectedIndex ? 1 : -1;
+      _controller.forward(from: 0.0);
+    }
+  }
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return AnimatedBuilder(
+      animation: _fade,
+      builder: (context, child) {
+        final t = _fade.value;
+        return Opacity(
+          opacity: 0.86 + (0.14 * t),
+          child: FractionalTranslation(
+            translation: Offset(0.018 * _direction * (1.0 - t), 0),
+            child: child,
+          ),
+        );
+      },
+      child: IndexedStack(
+        index: widget.selectedIndex,
+        children: widget.children,
       ),
     );
   }
