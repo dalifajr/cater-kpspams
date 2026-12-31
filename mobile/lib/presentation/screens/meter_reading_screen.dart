@@ -470,16 +470,6 @@ class _MeterReadingScreenState extends ConsumerState<MeterReadingScreen> {
                       ),
                   ],
                 ),
-                if (isLockedRecorded && customer.sudahBayarPeriodeIni && customer.catatanPeriodeIni?.tanggalBayar != null) ...[
-                  const SizedBox(height: 6),
-                  Text(
-                    'Dibayar melalui ${_formatKanalBayar(customer.catatanPeriodeIni?.kanalBayar)} pada ${BillingCalculator.formatDateTime(customer.catatanPeriodeIni!.tanggalBayar)}',
-                    style: TextStyle(
-                      fontSize: 11.2,
-                      color: Colors.white.withValues(alpha: 0.86),
-                    ),
-                  ),
-                ],
               ],
             ),
           ),

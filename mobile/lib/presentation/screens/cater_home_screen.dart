@@ -529,7 +529,11 @@ class _CaterHomeScreenState extends ConsumerState<CaterHomeScreen> {
                                                   ],
                                                 ),
                                                 Text(
-                                                  (p.catatan != null && p.catatan!.isNotEmpty)
+                                                  (p.catatan != null &&
+                                                          p.catatan!.isNotEmpty &&
+                                                          !p.catatan!
+                                                              .toLowerCase()
+                                                              .startsWith('periode pencatatan meter otomatis'))
                                                       ? p.catatan!
                                                       : 'Jatuh tempo tgl ${p.jatuhTempoHari}',
                                                   maxLines: 1,
@@ -830,17 +834,32 @@ class _CaterHomeScreenState extends ConsumerState<CaterHomeScreen> {
                 ],
               ),
         body: AnimatedSwitcher(
-          duration: const Duration(milliseconds: 240),
-          reverseDuration: const Duration(milliseconds: 180),
-          switchInCurve: Curves.easeOutCubic,
-          switchOutCurve: Curves.easeInCubic,
+          duration: const Duration(milliseconds: 220),
+          reverseDuration: const Duration(milliseconds: 140),
           transitionBuilder: (child, animation) {
             final isIncoming = child.key == ValueKey('tab_$selectedTab');
-            final beginOffset = Offset(isIncoming ? 0.055 * _tabSlideDir : -0.04 * _tabSlideDir, 0);
+            if (!isIncoming) {
+              // Fade-Through M3: tab lama menghilang lebih dulu sebelum tab baru muncul (bebas ghost overlap)
+              return FadeTransition(
+                opacity: CurvedAnimation(
+                  parent: animation,
+                  curve: const Interval(0.68, 1.0, curve: Curves.easeIn),
+                ),
+                child: child,
+              );
+            }
+            final fadeIn = CurvedAnimation(
+              parent: animation,
+              curve: const Interval(0.28, 1.0, curve: Curves.easeOutCubic),
+            );
+            final slideIn = Tween<Offset>(
+              begin: Offset(0.032 * _tabSlideDir, 0),
+              end: Offset.zero,
+            ).animate(fadeIn);
             return FadeTransition(
-              opacity: animation,
+              opacity: fadeIn,
               child: SlideTransition(
-                position: Tween<Offset>(begin: beginOffset, end: Offset.zero).animate(animation),
+                position: slideIn,
                 child: child,
               ),
             );
@@ -885,12 +904,10 @@ class _CaterHomeScreenState extends ConsumerState<CaterHomeScreen> {
               NavigationDestination(
                 icon: Badge(
                   isLabelVisible: data.customers.any((c) => c.jumlahTunggakan > 0),
-                  label: Text('${data.customers.where((c) => c.jumlahTunggakan > 0).length}'),
                   child: const Icon(Icons.receipt_long_outlined),
                 ),
                 selectedIcon: Badge(
                   isLabelVisible: data.customers.any((c) => c.jumlahTunggakan > 0),
-                  label: Text('${data.customers.where((c) => c.jumlahTunggakan > 0).length}'),
                   child: const Icon(Icons.receipt_long_rounded),
                 ),
                 label: 'Tunggakan',
@@ -1031,7 +1048,7 @@ class _CaterHomeScreenState extends ConsumerState<CaterHomeScreen> {
           SkyHorizonSplitHero(
             headerPadding: EdgeInsets.fromLTRB(
               16,
-              MediaQuery.of(context).padding.top + 12,
+              MediaQuery.of(context).padding.top + 18,
               16,
               0,
             ),
@@ -1928,17 +1945,17 @@ class _CaterHomeScreenState extends ConsumerState<CaterHomeScreen> {
 
               const SizedBox(height: 10),
 
-              // Baris 4: Filter Chips di atas Sky Header
+              // Baris 4: Filter Chips di atas Sky Header (padding rapat agar 4 filter nyaman terlihat)
               SingleChildScrollView(
                 scrollDirection: Axis.horizontal,
                 child: Row(
                   children: [
                     _buildFilterChipOnSky(context, 'semua', 'Semua ($total)'),
-                    const SizedBox(width: 6),
+                    const SizedBox(width: 5),
                     _buildFilterChipOnSky(context, 'belum', 'Belum ($remaining)'),
-                    const SizedBox(width: 6),
+                    const SizedBox(width: 5),
                     _buildFilterChipOnSky(context, 'sudah', 'Tercatat ($recorded)'),
-                    const SizedBox(width: 6),
+                    const SizedBox(width: 5),
                     _buildFilterChipOnSky(
                       context,
                       'tercatat_belum_bayar',
@@ -2283,8 +2300,15 @@ class _CaterHomeScreenState extends ConsumerState<CaterHomeScreen> {
                                         ),
                                         const SizedBox(height: 4),
                                         Text(
-                                          '${txInPeriod.length} pembayaran pelanggan • Disetor ${BillingCalculator.formatRupiah(row.totalSudahDisetor)} / ${BillingCalculator.formatRupiah(row.totalDiterimaCater)}',
+                                          '${txInPeriod.length} pembayaran pelanggan',
                                           style: TextStyle(fontSize: 11.5, color: scheme.onSurfaceVariant),
+                                        ),
+                                        const SizedBox(height: 1),
+                                        Text(
+                                          'Disetor ${BillingCalculator.formatRupiah(row.totalSudahDisetor)} / ${BillingCalculator.formatRupiah(row.totalDiterimaCater)}',
+                                          maxLines: 1,
+                                          overflow: TextOverflow.ellipsis,
+                                          style: TextStyle(fontSize: 11, color: scheme.onSurfaceVariant),
                                         ),
                                       ],
                                     ),
@@ -2421,13 +2445,7 @@ class _CaterHomeScreenState extends ConsumerState<CaterHomeScreen> {
     final scheme = Theme.of(context).colorScheme;
     final user = auth.user;
     final baseUrl = ref.read(localCacheProvider).readBaseUrl() ?? ApiConfig.defaultBaseUrl;
-    final initials = (user?.name ?? 'C')
-        .trim()
-        .split(RegExp(r'\s+'))
-        .where((e) => e.isNotEmpty)
-        .take(2)
-        .map((e) => e[0].toUpperCase())
-        .join();
+    final initials = _initialsFromName(user?.name ?? 'Petugas Cater');
 
     return ListView(
       padding: const EdgeInsets.only(bottom: 24),
@@ -2662,7 +2680,7 @@ class _CaterHomeScreenState extends ConsumerState<CaterHomeScreen> {
           onPressed: _confirmLogout,
           style: OutlinedButton.styleFrom(
             foregroundColor: scheme.error,
-            side: BorderSide(color: scheme.outlineVariant),
+            side: BorderSide(color: scheme.error.withValues(alpha: 0.35)),
           ),
           child: const Text('Keluar Akun'),
         ),
@@ -2682,7 +2700,7 @@ class _CaterHomeScreenState extends ConsumerState<CaterHomeScreen> {
         borderRadius: BorderRadius.circular(999),
         onTap: () => setState(() => _filter = key),
         child: Container(
-          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6.5),
+          padding: const EdgeInsets.symmetric(horizontal: 9.5, vertical: 6),
           decoration: BoxDecoration(
             borderRadius: BorderRadius.circular(999),
             border: Border.all(
@@ -2692,7 +2710,7 @@ class _CaterHomeScreenState extends ConsumerState<CaterHomeScreen> {
           child: Text(
             label,
             style: TextStyle(
-              fontSize: 11.5,
+              fontSize: 11,
               fontWeight: selected ? FontWeight.w800 : FontWeight.w600,
               color: selected ? M3Theme.skyDeep : Colors.white,
             ),

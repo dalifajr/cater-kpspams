@@ -342,11 +342,12 @@ class _SetoranPeriodDetailScreenState
                       Column(
                         crossAxisAlignment: CrossAxisAlignment.end,
                         children: [
-                          Text(
+                          const Text(
                             'Sisa',
                             style: TextStyle(
                               fontSize: 11,
-                              color: Colors.white.withValues(alpha: 0.82),
+                              fontWeight: FontWeight.w600,
+                              color: Color(0xFFFDE68A),
                             ),
                           ),
                           const SizedBox(height: 2),
@@ -358,7 +359,7 @@ class _SetoranPeriodDetailScreenState
                               context,
                               fontSize: 13.5,
                               fontWeight: FontWeight.w800,
-                              color: const Color(0xFFFFD6CE),
+                              color: Colors.white,
                             ),
                           ),
                         ],
@@ -836,143 +837,221 @@ class SetoranHistoryDetailScreen extends StatelessWidget {
           ],
         ),
       ),
-      body: ListView(
-        padding: const EdgeInsets.fromLTRB(16, 14, 16, 28),
+      body: Column(
         children: [
-          Card(
-            clipBehavior: Clip.antiAlias,
-            child: Stack(
+          // Sky Horizon Header Ringkasan Riwayat Setoran (selaras Varian F)
+          SkyHorizonHeader(
+            roundedBottom: true,
+            padding: const EdgeInsets.fromLTRB(16, 4, 16, 16),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                const Positioned(
-                  top: 0,
-                  left: 0,
-                  right: 0,
-                  child: WaterHorizonBackground(
-                    height: 76,
-                    primaryOpacity: 0.08,
-                    secondaryOpacity: 0.04,
-                  ),
-                ),
-                Padding(
-                  padding: const EdgeInsets.all(16),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Row(
+                Row(
+                  children: [
+                    Container(
+                      width: 42,
+                      height: 42,
+                      decoration: BoxDecoration(
+                        color: Colors.white.withValues(alpha: 0.18),
+                        borderRadius: BorderRadius.circular(12),
+                        border: Border.all(
+                          color: Colors.white.withValues(alpha: 0.30),
+                        ),
+                      ),
+                      child: const Icon(
+                        Icons.receipt_long_rounded,
+                        color: Colors.white,
+                      ),
+                    ),
+                    const SizedBox(width: 12),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          Container(
-                            width: 42,
-                            height: 42,
-                            decoration: BoxDecoration(
-                              color: isFull
-                                  ? scheme.tertiaryContainer
-                                  : M3Theme.warningBg(context),
-                              borderRadius: BorderRadius.circular(12),
-                            ),
-                            child: Icon(
-                              Icons.receipt_long_rounded,
-                              color: isFull
-                                  ? scheme.onTertiaryContainer
-                                  : M3Theme.warningFg(context),
+                          Text(
+                            'Uang Fisik Disetor',
+                            style: TextStyle(
+                              fontSize: 11.5,
+                              color: Colors.white.withValues(alpha: 0.84),
                             ),
                           ),
-                          const SizedBox(width: 12),
-                          Expanded(
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                Text(
-                                  'Uang Fisik Disetor',
-                                  style: TextStyle(
-                                    fontSize: 12,
-                                    color: scheme.onSurfaceVariant,
-                                  ),
-                                ),
-                                const SizedBox(height: 2),
-                                Text(
-                                  BillingCalculator.formatRupiah(
-                                    history.nominalFisik,
-                                  ),
-                                  style: M3Theme.monoStyle(
-                                    context,
-                                    fontSize: 22,
-                                    fontWeight: FontWeight.w800,
-                                  ),
-                                ),
-                              ],
-                            ),
-                          ),
-                          Container(
-                            padding: const EdgeInsets.symmetric(
-                              horizontal: 9,
-                              vertical: 4,
-                            ),
-                            decoration: BoxDecoration(
-                              color: isFull
-                                  ? scheme.tertiaryContainer
-                                  : M3Theme.warningBg(context),
-                              borderRadius: BorderRadius.circular(999),
-                            ),
+                          const SizedBox(height: 2),
+                          FittedBox(
+                            fit: BoxFit.scaleDown,
+                            alignment: Alignment.centerLeft,
                             child: Text(
-                              isFull ? 'Masuk Kas' : 'Sebagian',
-                              style: TextStyle(
-                                fontSize: 11,
-                                fontWeight: FontWeight.w700,
-                                color: isFull
-                                    ? scheme.onTertiaryContainer
-                                    : M3Theme.warningFg(context),
+                              BillingCalculator.formatRupiah(
+                                history.nominalFisik,
+                              ),
+                              style: M3Theme.monoStyle(
+                                context,
+                                fontSize: 23,
+                                fontWeight: FontWeight.w800,
+                                color: Colors.white,
                               ),
                             ),
                           ),
                         ],
                       ),
-                      const Divider(height: 22),
-                      _infoRow(context, 'Kode Setoran', history.kodeSetoran),
-                      _infoRow(context, 'Bendahara Verifikator', history.bendaharaNama),
-                      _infoRow(
-                        context,
-                        'Tanggal Serah Terima',
-                        BillingCalculator.formatDateTime(
-                          history.tanggalSerahTerima,
+                    ),
+                    const SizedBox(width: 8),
+                    Container(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 10,
+                        vertical: 4.5,
+                      ),
+                      decoration: BoxDecoration(
+                        color: isFull
+                            ? const Color(0xFF064E3B).withValues(alpha: 0.58)
+                            : const Color(0xFF78350F).withValues(alpha: 0.58),
+                        borderRadius: BorderRadius.circular(999),
+                        border: Border.all(
+                          color: Colors.white.withValues(alpha: 0.28),
                         ),
                       ),
-                      _infoRow(
-                        context,
-                        'Sisa Sebelum Setor',
-                        BillingCalculator.formatRupiah(
-                          history.sisaSebelumSetor,
+                      child: Text(
+                        isFull ? 'Masuk Kas' : 'Sebagian',
+                        style: TextStyle(
+                          fontSize: 11,
+                          fontWeight: FontWeight.w700,
+                          color: isFull
+                              ? const Color(0xFFA7F3D0)
+                              : const Color(0xFFFDE68A),
                         ),
                       ),
-                      _infoRow(
-                        context,
-                        'Sisa Sesudah Setor',
-                        BillingCalculator.formatRupiah(
-                          history.sisaSesudahSetor,
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 12),
+                Row(
+                  children: [
+                    Expanded(
+                      child: Container(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 11,
+                          vertical: 8,
                         ),
-                      ),
-                      if (history.catatan != null &&
-                          history.catatan!.isNotEmpty) ...[
-                        const Divider(height: 20),
-                        Text(
-                          'Catatan Bendahara',
-                          style: TextStyle(
-                            fontSize: 11.5,
-                            fontWeight: FontWeight.w600,
-                            color: scheme.onSurfaceVariant,
+                        decoration: BoxDecoration(
+                          color: Colors.white.withValues(alpha: 0.14),
+                          borderRadius: BorderRadius.circular(11),
+                          border: Border.all(
+                            color: Colors.white.withValues(alpha: 0.22),
                           ),
                         ),
-                        const SizedBox(height: 4),
-                        Text(
-                          history.catatan!,
-                          style: const TextStyle(fontSize: 13),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              'Sisa Sebelum Setor',
+                              style: TextStyle(
+                                fontSize: 10.2,
+                                color: Colors.white.withValues(alpha: 0.82),
+                              ),
+                            ),
+                            const SizedBox(height: 2),
+                            Text(
+                              BillingCalculator.formatRupiah(
+                                history.sisaSebelumSetor,
+                              ),
+                              style: M3Theme.monoStyle(
+                                context,
+                                fontSize: 13,
+                                fontWeight: FontWeight.w800,
+                                color: Colors.white,
+                              ),
+                            ),
+                          ],
                         ),
-                      ],
-                    ],
-                  ),
+                      ),
+                    ),
+                    const SizedBox(width: 8),
+                    Expanded(
+                      child: Container(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 11,
+                          vertical: 8,
+                        ),
+                        decoration: BoxDecoration(
+                          color: Colors.white.withValues(alpha: 0.14),
+                          borderRadius: BorderRadius.circular(11),
+                          border: Border.all(
+                            color: Colors.white.withValues(alpha: 0.22),
+                          ),
+                        ),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              'Sisa Sesudah Setor',
+                              style: TextStyle(
+                                fontSize: 10.2,
+                                color: Colors.white.withValues(alpha: 0.82),
+                              ),
+                            ),
+                            const SizedBox(height: 2),
+                            Text(
+                              BillingCalculator.formatRupiah(
+                                history.sisaSesudahSetor,
+                              ),
+                              style: M3Theme.monoStyle(
+                                context,
+                                fontSize: 13,
+                                fontWeight: FontWeight.w800,
+                                color: history.sisaSesudahSetor == 0
+                                    ? const Color(0xFF9AF5C4)
+                                    : Colors.white,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ),
+                  ],
                 ),
               ],
             ),
           ),
+
+          Expanded(
+            child: ListView(
+              padding: const EdgeInsets.fromLTRB(16, 14, 16, 28),
+              children: [
+                Card(
+                  child: Padding(
+                    padding: const EdgeInsets.all(15),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        _infoRow(context, 'Kode Setoran', history.kodeSetoran),
+                        _infoRow(context, 'Bendahara Verifikator', history.bendaharaNama),
+                        _infoRow(
+                          context,
+                          'Tanggal Serah Terima',
+                          BillingCalculator.formatDateTime(
+                            history.tanggalSerahTerima,
+                          ),
+                        ),
+                        if (history.catatan != null &&
+                            history.catatan!.isNotEmpty) ...[
+                          const Divider(height: 18),
+                          Text(
+                            'Catatan Bendahara',
+                            style: TextStyle(
+                              fontSize: 11.5,
+                              fontWeight: FontWeight.w600,
+                              color: scheme.onSurfaceVariant,
+                            ),
+                          ),
+                          const SizedBox(height: 4),
+                          Text(
+                            history.catatan!,
+                            style: const TextStyle(fontSize: 13),
+                          ),
+                        ],
+                      ],
+                    ),
+                  ),
+                ),
           const SizedBox(height: 16),
           Text(
             'Alokasi FIFO per Periode (${history.alokasi.length})',
@@ -1063,6 +1142,9 @@ class SetoranHistoryDetailScreen extends StatelessWidget {
                 ),
               );
             }),
+        ],
+      ),
+    ),
         ],
       ),
     );

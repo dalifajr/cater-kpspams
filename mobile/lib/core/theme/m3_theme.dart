@@ -167,8 +167,6 @@ class M3Theme {
       filledButtonTheme: FilledButtonThemeData(
         style: FilledButton.styleFrom(
           minimumSize: const Size(0, 48),
-          backgroundColor: scheme.primary,
-          foregroundColor: scheme.onPrimary,
           shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(13)),
           textStyle: GoogleFonts.plusJakartaSans(
             fontSize: 14.5,
