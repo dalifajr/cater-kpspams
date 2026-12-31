@@ -167,6 +167,82 @@ class SkyHorizonSheet extends StatelessWidget {
   }
 }
 
+/// Gabungan SkyHorizonHeader + kurva lembar atas + Overlapping Dock dalam satu layout flow
+/// alami tanpa Transform.translate sehingga tidak menyisakan ruang kosong di bawah dock.
+class SkyHorizonSplitHero extends StatelessWidget {
+  final Widget headerChild;
+  final Widget dock;
+  final EdgeInsetsGeometry headerPadding;
+
+  const SkyHorizonSplitHero({
+    super.key,
+    required this.headerChild,
+    required this.dock,
+    this.headerPadding = const EdgeInsets.fromLTRB(16, 12, 16, 0),
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
+    return Stack(
+      children: [
+        Positioned.fill(
+          child: Column(
+            children: [
+              Expanded(
+                child: Container(
+                  decoration: BoxDecoration(
+                    gradient: M3Theme.skyHeaderGradient(context),
+                  ),
+                  child: const Align(
+                    alignment: Alignment.topCenter,
+                    child: WaterHorizonBackground(
+                      height: 130,
+                      primaryOpacity: 0.08,
+                      secondaryOpacity: 0.05,
+                      onDarkBackground: true,
+                    ),
+                  ),
+                ),
+              ),
+              Container(
+                height: 44,
+                color: scheme.surface,
+              ),
+            ],
+          ),
+        ),
+        Positioned(
+          left: 0,
+          right: 0,
+          bottom: 0,
+          height: 60,
+          child: Container(
+            decoration: BoxDecoration(
+              color: scheme.surface,
+              borderRadius: const BorderRadius.vertical(top: Radius.circular(26)),
+            ),
+          ),
+        ),
+        Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Padding(
+              padding: headerPadding,
+              child: headerChild,
+            ),
+            const SizedBox(height: 18),
+            Padding(
+              padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
+              child: dock,
+            ),
+          ],
+        ),
+      ],
+    );
+  }
+}
+
 /// Item tombol pada Overlapping 3-Action Dock (Varian F — Sky Horizon Split).
 class SkyDockActionItem {
   final IconData icon;

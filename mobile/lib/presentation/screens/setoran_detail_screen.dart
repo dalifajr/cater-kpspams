@@ -187,7 +187,7 @@ class _SetoranPeriodDetailScreenState
           children: [
             const Text('Detail Pembayaran Setoran', style: TextStyle(color: Colors.white)),
             Text(
-              BillingCalculator.formatPeriode(periode),
+              '${allPayments.length} pembayaran • Urut terkecil dahulu',
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
               style: TextStyle(
@@ -244,7 +244,7 @@ class _SetoranPeriodDetailScreenState
                           ),
                           const SizedBox(height: 2),
                           Text(
-                            '${allPayments.length} pembayaran (urut terkecil dahulu) • Tap untuk detail cater',
+                            'Tap baris pelanggan untuk melihat detail cater',
                             style: TextStyle(
                               fontSize: 11.5,
                               color: Colors.white.withValues(alpha: 0.84),

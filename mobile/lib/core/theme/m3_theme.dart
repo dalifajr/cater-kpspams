@@ -30,24 +30,24 @@ class M3Theme {
     final isDark = Theme.of(context).brightness == Brightness.dark;
     return isDark
         ? const LinearGradient(
-            begin: Alignment.topLeft,
-            end: Alignment.bottomRight,
+            begin: Alignment.topCenter,
+            end: Alignment.bottomCenter,
             colors: [
               Color(0xFF0A2E5C),
               Color(0xFF0E4A8A),
               Color(0xFF1260B0),
             ],
-            stops: [0.0, 0.65, 1.0],
+            stops: [0.0, 0.58, 1.0],
           )
         : const LinearGradient(
-            begin: Alignment.topLeft,
-            end: Alignment.bottomRight,
+            begin: Alignment.topCenter,
+            end: Alignment.bottomCenter,
             colors: [
               skyDeep,
               brandBlue,
               skyBright,
             ],
-            stops: [0.0, 0.68, 1.0],
+            stops: [0.0, 0.60, 1.0],
           );
   }
 
